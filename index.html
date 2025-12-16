@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Новогодняя форма</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  position: relative;
+  z-index: 2;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+</style>
+</head>
+
+<body>
+
+<iframe 
+  src="https://docs.google.com/forms/d/e/1FAIpQLSePAQfJM7N4pch_NZaA5DJ8cVi39fevN8aZeOS7_E6dAbqtCw/viewform">
+</iframe>
+
+<canvas id="snow"></canvas>
+
+<script>
+const canvas = document.getElementById("snow");
+const ctx = canvas.getContext("2d");
+
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+
+const flakes = [];
+const count = 100;
+
+for (let i = 0; i < count; i++) {
+  flakes.push({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    r: Math.random() * 3 + 1,
+    d: Math.random() + 1
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  for (let f of flakes) {
+    ctx.moveTo(f.x, f.y);
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  move();
+}
+
+let angle = 0;
+function move() {
+  angle += 0.01;
+  for (let f of flakes) {
+    f.y += Math.pow(f.d, 2) + 0.5;
+    f.x += Math.sin(angle) * 0.5;
+    if (f.y > h) {
+      f.y = -5;
+      f.x = Math.random() * w;
+    }
+  }
+}
+
+function update() {
+  draw();
+  requestAnimationFrame(update);
+}
+
+window.addEventListener("resize", () => {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+});
+
+update();
+</script>
+
+</body>
+</html>
